@@ -1,0 +1,30 @@
+AUSHADHI | Windows x64 installation
+
+These files run the app on one Windows PC. Use an account with a private, writable folder. This archive contains no database or existing passwords. Installers are separate downloads.
+
+1. Install Eclipse Temurin 21 JRE for Windows x64. Use the MSI and select Add to PATH.
+https://adoptium.net/temurin/releases/?arch=x64&os=windows&package=jre&version=21
+Open a new Command Prompt and check java -version. Use Java 21.
+
+2. For a fresh independent database, check Oracle's Windows edition, disk and administrator requirements.
+https://docs.oracle.com/en/database/oracle/oracle-database/26/xeinw/requirements.html
+Download Oracle AI Database Free for Windows 64-bit.
+https://www.oracle.com/database/free/get-started/
+Extract the installer ZIP and run setup.exe as administrator. Use the default database service FREEPDB1 and listener port 1521. Keep the Oracle SYSTEM password private.
+Oracle installation guide
+https://docs.oracle.com/en/database/oracle/oracle-database/26/xeinw/oracle-ai-database-free-installation-guide-microsoft-windows.pdf
+
+3. Extract this entire ZIP, for example into a private Aushadhi folder under your Windows user profile. Do not launch inside the ZIP. If Windows blocks the downloaded scripts, inspect the files and follow your organisation's software approval process.
+
+4. On a NEW local Oracle database only, run Setup-Database.cmd once. SQL Plus asks for the Oracle SYSTEM password, then for a new password for the AUSHADHI schema. Type the new password twice. Keep it for step 5. This creates an account with 500 MB of space quota and session and table privileges. It does not reset an existing schema. If setup fails partway, ask the database administrator to check the account before retrying.
+
+5. Run Start.cmd. Choose a login username and password of 12 or more characters and repeat the password. Enter the AUSHADHI database password from step 4. The application login is stored in application.properties beside Start.cmd using a BCrypt password hash. Protect this folder and do not distribute your local file. To change login credentials, stop the backend, run Set-Login.cmd and restart. The database password is stored separately under %LOCALAPPDATA%\\Aushadhi-Desktop in oracle.xml using Windows protection.
+
+6. Wait for Started Application. Open http://127.0.0.1:8080 in Edge or Chrome. Use your chosen username and password. Keep the console open and press Ctrl+C to stop. Later, just run Start.cmd.
+
+Existing database
+Skip steps 2 and 4 if using an existing compatible Oracle schema. Back up the schema first. Hibernate creates missing tables and may update the schema at startup. For a remote service have your administrator provide a secure connection. Set ORACLE_URL to the JDBC URL and ORACLE_USER to the application user before running Start.cmd. The launcher will prompt for that account's password. Never use SYSTEM for normal operation. A local installation starts empty. Sharing the same database or transferring records is a separate decision.
+
+No Maven, VS Code, SQL Developer, separate Tomcat, Excel or Oracle client is needed for the normal app launch. The local database setup helper uses SQL Plus supplied with Oracle Database Free. The app binds to loopback. The Excel reports contain private patient information. Use a separate database backup process.
+
+The backend is compiled Java. Frontend HTML, CSS and JavaScript and launch scripts are inspectable. Do not distribute the package if the recipient must not have a copy of the backend binary.
